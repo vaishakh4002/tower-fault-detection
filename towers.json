@@ -1,0 +1,8 @@
+{
+  "towers": [
+    {"id": "Tower_A", "location": "Chennai North", "frequency_mhz": 900,  "rssi_dbm": -65, "snr_db": 18},
+    {"id": "Tower_B", "location": "Chennai South", "frequency_mhz": 1800, "rssi_dbm": -91, "snr_db": 4},
+    {"id": "Tower_C", "location": "Chennai East",  "frequency_mhz": 2100, "rssi_dbm": -60, "snr_db": 20},
+    {"id": "Tower_D", "location": "Chennai West",  "frequency_mhz": 900,  "rssi_dbm": -88, "snr_db": 6}
+  ]
+}

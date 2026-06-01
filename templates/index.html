@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Tower Fault Detection System</title>
+    <meta http-equiv="refresh" content="30">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f0f2f5;
+            margin: 0;
+            padding: 20px;
+        }
+        h1 {
+            color: #2c3e50;
+            text-align: center;
+        }
+        .subtitle {
+            text-align: center;
+            color: #7f8c8d;
+            margin-bottom: 30px;
+        }
+        .summary {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px 30px;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        .card h2 {
+            margin: 0;
+            font-size: 36px;
+        }
+        .card p {
+            margin: 5px 0 0;
+            color: #7f8c8d;
+        }
+        .green { color: #27ae60; }
+        .red   { color: #e74c3c; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+        th {
+            background: #2c3e50;
+            color: white;
+            padding: 12px;
+            text-align: left;
+        }
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #ecf0f1;
+        }
+        .ok-badge {
+            background: #27ae60;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+        }
+        .fault-badge {
+            background: #e74c3c;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+        }
+        .section-title {
+            font-size: 20px;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+        .no-faults {
+            background: #d5f5e3;
+            color: #1e8449;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            font-size: 16px;
+        }
+        .footer {
+            text-align: center;
+            color: #bdc3c7;
+            margin-top: 20px;
+            font-size: 13px;
+        }
+    </style>
+</head>
+<body>
+
+<h1>📡 Network Tower Fault Detection System</h1>
+<p class="subtitle">Auto-refreshes every 30 seconds | Threshold: -85 dBm</p>
+
+<!-- SUMMARY CARDS -->
+<div class="summary">
+    <div class="card">
+        <h2>{{ towers|length }}</h2>
+        <p>Total Towers</p>
+    </div>
+    <div class="card">
+        <h2 class="green">{{ towers|selectattr('rssi_dbm', 'ge', -85)|list|length }}</h2>
+        <p>Towers OK</p>
+    </div>
+    <div class="card">
+        <h2 class="red">{{ faults|length }}</h2>
+        <p>Faults Detected</p>
+    </div>
+</div>
+
+<!-- TOWER STATUS TABLE -->
+<div class="section-title">🗼 Live Tower Status</div>
+<table>
+    <tr>
+        <th>Tower ID</th>
+        <th>Location</th>
+        <th>Frequency (MHz)</th>
+        <th>RSSI (dBm)</th>
+        <th>SNR (dB)</th>
+        <th>Status</th>
+    </tr>
+    {% for tower in towers %}
+    <tr>
+        <td>{{ tower.id }}</td>
+        <td>{{ tower.location }}</td>
+        <td>{{ tower.frequency_mhz }}</td>
+        <td>{{ tower.rssi_dbm }}</td>
+        <td>{{ tower.snr_db }}</td>
+        <td>
+            {% if tower.rssi_dbm < -85 %}
+                <span class="fault-badge">⚠️ FAULT</span>
+            {% else %}
+                <span class="ok-badge">✅ OK</span>
+            {% endif %}
+        </td>
+    </tr>
+    {% endfor %}
+</table>
+
+<!-- FAULT LOG -->
+<div class="section-title">🚨 Fault Log</div>
+{% if faults %}
+<table>
+    <tr>
+        <th>Time Detected</th>
+        <th>Tower ID</th>
+        <th>Location</th>
+        <th>RSSI (dBm)</th>
+        <th>SNR (dB)</th>
+        <th>Status</th>
+    </tr>
+    {% for fault in faults %}
+    <tr>
+        <td>{{ fault.time }}</td>
+        <td>{{ fault.tower_id }}</td>
+        <td>{{ fault.location }}</td>
+        <td>{{ fault.rssi_dbm }}</td>
+        <td>{{ fault.snr_db }}</td>
+        <td><span class="fault-badge">⚠️ FAULT</span></td>
+    </tr>
+    {% endfor %}
+</table>
+{% else %}
+<div class="no-faults">✅ No faults detected. All towers operating normally.</div>
+{% endif %}
+
+<div class="footer">
+    Network Tower Fault Detection System | Built with Python + Flask | 
+    API: <a href="/status">/status</a> | <a href="/faults">/faults</a>
+</div>
+
+</body>
+</html>
